@@ -36,7 +36,7 @@ cases.marketplaceos = {
 cases['rocket-catcher'] = {
   "title": "Rocket Catcher",
   "subtitle": "UC Berkeley · EECS C106A · Fall 2026 · Team 28",
-  "lead": "We built a UR7e that catches a swinging foam rocket in midair. The arm tracks the rocket from a distance, predicts its motion, and times the grasp through a brief loss of depth data. The rocket is suspended from a fishing line and moved by hand, which lets us vary the motion between a regular swing, abrupt jitter, and a controlled descent.",
+  "lead": "We built a UR7e that catches a swinging foam rocket in midair. The arm tracks the rocket from a distance, predicts its motion, and times the grasp through a brief loss of depth data. The rocket is suspended from a fishing line and moved by hand, which lets us vary the motion between a regular swing, abrupt jitter, and a settling target.",
   "sections": [
     [
       "The rig and ROS 2 pipeline",
@@ -80,76 +80,42 @@ cases['rocket-catcher'] = {
     [
       "What the lab tests established",
       [
-        "We demonstrated physical catches and recorded how the arm responds to a pendulum swing, irregular hand motion, a settling rocket, and a SpaceX-style descent. We also wrote tests for perception, estimation, close timing, the closed-loop controller, and state transitions. The clips show individual hardware trials.",
+        "We demonstrated physical catches and recorded how the arm responds to a pendulum swing, irregular hand motion, and a settling rocket. We also wrote tests for perception, estimation, close timing, the closed-loop controller, and state transitions. The clips show individual hardware trials.",
         "The main limits were the point-cloud cadence and depth dropout near the jaws, tracking a mostly color-defined target, and the arm and gripper dynamics. A faster camera, more reliable pose features, and direct grasp feedback would make it easier to handle faster and less predictable trajectories."
       ]
     ]
   ]
 };
 const rocketClips = [
- [
-  "spacex",
-  "Final: SpaceX-style Test",
-  "The headline run. The arm follows the descending, tethered rocket and closes around it."
- ],
- [
-  "smooth",
-  "Appendix A: Smooth Movements",
-  "A clean view of the arm matching the foam rocket’s movement and moving in to catch it."
- ],
- [
-  "jitter",
-  "Test 2: Jittery Movement",
-  "Irregular motion makes the target much harder to follow than a steady swing."
- ],
- [
-  "pendulum",
-  "Test 1: Pendulum",
-  "A regular side-to-side swing shows how the arm follows a moving target at standoff."
- ],
- [
-  "kalman",
-  "Test 3: Kalman filtering both Rocket Settling Interceptions",
-  "A close view of the rocket and wrist while the motion settles."
- ],
- [
-  "settling",
-  "Test 3: Kalman filtering both Rocket Settling Interceptions",
-  "A wider view of a separate settling run with the rocket, fishing line, and arm in frame.",
-  "Wide view"
- ]
+ ['pendulum', 'Test 1: Pendulum', 'The arm follows a regular side-to-side swing.'],
+ ['jitter', 'Test 2: Jittery Movement', 'The target changes direction irregularly as the arm tracks it.'],
+ ['kalman', 'Test 3: Kalman-Filtered Interception', 'The arm follows the settling rocket and closes in for the catch.']
 ];
-function rocketPlayerMarkup(index) {
- const [slug, title, caption, angle] = rocketClips[index];
- const label = angle ? title + ' (' + angle + ')' : title;
- const src = 'media/rocket-' + slug + '.mp4';
- return '<video controls playsinline preload="none" poster="media/rocket-' + slug + '.jpg" aria-label="' + label + '">' +
-  '<source src="' + src + '" type="video/mp4"><a href="' + src + '">Open the recording</a></video>' +
-  '<figcaption><strong>' + label + '</strong>' + caption + '</figcaption>';
-}
+
 function rocketRecordingsMarkup() {
- const buttons = rocketClips.map(([, title, , angle], index) =>
-  '<li><button type="button" data-rocket-clip="' + index +
-  '" aria-controls="rocket-current-video" aria-pressed="' + (index === 0) + '"><span aria-hidden="true">' +
-  String(index + 1).padStart(2, '0') + '</span>' + title + (angle ? ' (' + angle + ')' : '') +
-  '</button></li>').join('');
- return '<section class="project-recordings rocket-recordings" aria-labelledby="recordings-title">' +
-  '<h3 id="recordings-title">Hardware demonstrations</h3>' +
-  '<figure class="rocket-player" id="rocket-current-video">' + rocketPlayerMarkup(0) + '</figure>' +
-  '<ol class="rocket-playlist" aria-label="Choose a demonstration">' + buttons + '</ol></section>' +
-  '<dl class="rocket-specs"><div><dt>Prediction lead</dt><dd>150 ms</dd></div>' +
-  '<div><dt>Tracking standoff</dt><dd>20 cm</dd></div><div><dt>Verification retreat</dt><dd>15 cm</dd></div></dl>';
+ const clips = rocketClips.map(([slug, title, caption]) => {
+  const src = 'media/rocket-' + slug + '.mp4';
+  return '<figure><video controls playsinline preload="none" width="960" height="540" poster="media/rocket-' + slug +
+   '.jpg" aria-label="' + title + '"><source src="' + src + '" type="video/mp4">' +
+   '<a href="' + src + '">Watch the recording</a></video><figcaption><strong>' + title +
+   '</strong> · ' + caption + '</figcaption></figure>';
+ }).join('');
+ return '<section class="project-recordings" aria-labelledby="recordings-title"><h3 id="recordings-title">See it in action</h3>' +
+  clips + '</section>';
 }
+
 function rocketSourcesMarkup(id) {
  if (id !== 'rocket-catcher') return '';
- return '<details class="rocket-diagram"><summary>ROS 2 pipeline and state-machine diagrams</summary>' +
-  '<figure><a href="media/rocket-pipeline.png"><img loading="lazy" src="media/rocket-pipeline.png" alt="Wrist depth camera through HSV detection, Kalman tracking, the state machine, Cartesian feedforward with proportional feedback, and UR7e joint control"></a><figcaption>Robot feedback updates the TF tree used by both perception and control.</figcaption></figure>' +
-  '<figure><a href="media/rocket-states.png"><img loading="lazy" src="media/rocket-states.png" alt="Search, track, approach, close, verify, brake, hold, with retry, inspect, dock and stop branches"></a><figcaption>Capture, verification, and recovery paths from the final presentation.</figcaption></figure></details>' +
-  '<p class="rocket-credits">Team 28 · Brandon Quandt, Kaung Phyo Wai, Majed Alfaraj, Juri Ibrahim Aljohani, and Faris Mohammad Babsail. ' +
-  '<a href="https://docs.google.com/presentation/d/1MbzIwNf4Wg3IFR6ja8e3xNSxeP1Z1xgq4i_6SCki9CQ/edit">Final presentation</a></p>';
+ return '<section class="case-section"><h3>System diagrams</h3>' + galleryMarkup(id) + '</section>' +
+  '<section class="case-section"><h3>Team</h3><ul><li>Brandon Quandt, Kaung Phyo Wai, Majed Alfaraj, Juri Ibrahim Aljohani, and Faris Mohammad Babsail</li>' +
+  '<li><a class="video-link" href="https://docs.google.com/presentation/d/1MbzIwNf4Wg3IFR6ja8e3xNSxeP1Z1xgq4i_6SCki9CQ/edit">Final presentation</a></li></ul></section>';
 }
 
 const galleries={
+ 'rocket-catcher': [
+  {src:'media/rocket-pipeline.png',title:'Pipeline',alt:'Wrist depth camera through HSV detection, Kalman tracking, Cartesian control, and the UR7e driver',caption:'Wrist camera measurements and robot feedback share the ROS 2 transform tree.'},
+  {src:'media/rocket-states.png',title:'State machine',alt:'Search, track, approach, close, verify, brake, and hold, with retry and stop paths',caption:'Capture, verification, and recovery paths from the final presentation.'}
+ ],
  marketplaceos: [
   {src:'media/marketplaceos-compare.jpg',title:'Policy comparison',alt:'Side-by-side maps showing the baseline and driver incentive at the same recorded cutoff',caption:'No action and a driver incentive, shown at the same point in the evening.'},
   {src:'media/marketplaceos-order.jpg',title:'Order replay',alt:'East Bay simulation map with the selected order’s kitchen, destination, and checkout ETA in the inspector',caption:'An order and its delivery details at the selected moment in the East Bay replay.'},
@@ -184,23 +150,12 @@ function recordingsMarkup(id) {
 function factoryRecordingsMarkup(id){if(id!=='factoryos')return '';return `<section class="project-recordings" aria-labelledby="recordings-title"><h3 id="recordings-title">See it in action</h3><figure><video controls playsinline preload="none" poster="media/factoryos-pickup-poster.jpg" aria-label="Screen recording of camera-guided robot pickup in FactoryOS"><source src="media/factoryos-pickup.mp4" type="video/mp4">Your browser does not support embedded video. <a href="media/factoryos-pickup.mp4">Watch the pickup recording</a>.</video><figcaption>Camera-guided pickup: tracking a moving part, gripping, and checking the lift.</figcaption></figure><figure><video controls playsinline preload="none" poster="media/factoryos-layout-run.jpg" aria-label="Screen recording of adding an obstacle, applying the layout, and running the simulation in FactoryOS"><source src="media/factoryos-layout.mp4" type="video/mp4">Your browser does not support embedded video. <a href="media/factoryos-layout.mp4">Watch the layout recording</a>.</video><figcaption>Adding an obstacle, applying the layout, and running the line with the obstacle in the 3D scene.</figcaption></figure></section>`;}
 const dialog=document.querySelector('#case-dialog'),content=document.querySelector('#case-content');
 let opener=null;
-content.addEventListener('click', event => {
- const button = event.target.closest('[data-rocket-clip]');
- if (!button || button.getAttribute('aria-pressed') === 'true') return;
- const player = content.querySelector('#rocket-current-video');
- player.querySelector('video').pause();
- player.innerHTML = rocketPlayerMarkup(Number(button.dataset.rocketClip));
- content.querySelectorAll('[data-rocket-clip]').forEach(item => {
-  item.setAttribute('aria-pressed', String(item === button));
- });
-});
-
 const order=['rocket-catcher','factoryos','combat','sound','cognate','marketplaceos','music','tidebound','exoskeleton','imaging'];
 function openCase(id){
  const p=cases[id];if(!p)return;
  content.querySelectorAll("video").forEach(video=>video.pause());
  const pos=order.indexOf(id);
- content.innerHTML=`<p class="project-meta">${p.subtitle}</p><h2 id="case-title">${p.title}</h2><p class="case-intro">${p.lead}</p>${galleryMarkup(id)}${recordingsMarkup(id)}${p.sections.map(([heading,items])=>`<section class="case-section"><h3>${heading}</h3><ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul></section>`).join('')}${rocketSourcesMarkup(id)}<nav class="case-nav" aria-label="Case study navigation"><a href="#case/${order[(pos+order.length-1)%order.length]}">Previous project</a><a href="#case/${order[(pos+1)%order.length]}">Next project</a></nav>`;
+ content.innerHTML=`<p class="project-meta">${p.subtitle}</p><h2 id="case-title">${p.title}</h2><p class="case-intro">${p.lead}</p>${id==='rocket-catcher'?'':galleryMarkup(id)}${recordingsMarkup(id)}${p.sections.map(([heading,items])=>`<section class="case-section"><h3>${heading}</h3><ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul></section>`).join('')}${rocketSourcesMarkup(id)}<nav class="case-nav" aria-label="Case study navigation"><a href="#case/${order[(pos+order.length-1)%order.length]}">Previous project</a><a href="#case/${order[(pos+1)%order.length]}">Next project</a></nav>`;
  if(!dialog.open){opener=document.activeElement;dialog.showModal();document.body.classList.add('dialog-open')}
  dialog.scrollTop=0;
 }
@@ -317,163 +272,62 @@ document.addEventListener('visibilitychange',updateVisibility);updateVisibility(
  draw(0);
 })();
 
-function animateRocketCard() {
-  const canvas = document.querySelector('#rocket-animation');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const width = canvas.width, height = canvas.height;
-  const base = [128, 305], pivot = [517, 71], tether = 193;
-  const stages = ['SEARCH', 'TRACK', 'APPROACH', 'CLOSE', 'VERIFY', 'HOLD'];
-  const stageStarts = [0, 1.0, 3.05, 4.65, 5.2, 6.55, 8.7];
-  const lerp = (a, b, u) => a + (b - a) * u;
-  const clamp = value => Math.max(0, Math.min(value, 1));
-  const ease = value => { const u = clamp(value); return u ** 3 * (10 + u * (-15 + 6 * u)); };
-  const targetAt = t => {
-    const angle = .34 * Math.sin(3.15 * t + .52) * (1 - .09 * Math.min(t, 5));
-    return [pivot[0] + Math.sin(angle) * tether, pivot[1] + Math.cos(angle) * tether];
-  };
-  const grid = ctx.createLinearGradient(0, 0, 0, height);
-  grid.addColorStop(0, '#172b47');
-  grid.addColorStop(1, '#0c1729');
-  const metal = ctx.createLinearGradient(0, 110, 0, 355);
-  metal.addColorStop(0, '#e3edf6');
-  metal.addColorStop(1, '#7e9eb8');
-
-  function line(points, color, size = 1, dashes = []) {
-    ctx.beginPath();
-    ctx.moveTo(...points[0]);
-    points.slice(1).forEach(point => ctx.lineTo(...point));
-    ctx.strokeStyle = color;
-    ctx.lineWidth = size;
-    ctx.setLineDash(dashes);
-    ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  function disc([x, y], r, color) {
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, 2 * Math.PI);
-    ctx.fillStyle = color;
-    ctx.fill();
-  }
-  function label(value, x, y, color, size = 19) {
-    ctx.fillStyle = color;
-    ctx.font = '600 ' + size + 'px ui-monospace, Consolas, monospace';
-    ctx.fillText(value, x, y);
-  }
-  function draw(t) {
-    const stage = stages.findIndex((_, i) => t < stageStarts[i + 1]);
-    const track = ease((t - .4) / 1.1);
-    const approach = ease((t - 3.05) / 1.6);
-    const close = ease((t - 4.65) / .48);
-    const retreat = ease((t - 5.2) / 1.25);
-    const predicted = targetAt(Math.min(t + .15, 5.03));
-    const target = t < 5.03 ? targetAt(t) : [targetAt(5.03)[0] - 76 * retreat, targetAt(5.03)[1] - 9 * retreat];
-    const goal = t < 5.03 ? predicted : target;
-    const wrist = [lerp(281, goal[0] - lerp(125, 36, approach), track), lerp(243, goal[1] - 4, track)];
-    const dx = wrist[0] - base[0], dy = wrist[1] - base[1];
-    const distance = Math.hypot(dx, dy), upper = 174, lower = 215;
-    const cos = (upper ** 2 + distance ** 2 - lower ** 2) / (2 * upper * distance);
-    const angle = Math.atan2(dy, dx) - Math.acos(Math.max(-1, Math.min(1, cos)));
-    const elbow = [base[0] + upper * Math.cos(angle), base[1] + upper * Math.sin(angle)];
-    const camera = [wrist[0] + 5, wrist[1] - 31];
-    const jaws = [wrist[0] + 36, wrist[1] + 4];
-
-    ctx.fillStyle = grid;
-    ctx.fillRect(0, 0, width, height);
-    for (let x = 20; x < width; x += 22) line([[x, 53], [x, 370]], '#223952');
-    for (let y = 64; y < 370; y += 22) line([[19, y], [701, y]], '#223952');
-    ctx.lineCap = 'round';
-    line([[20, 51], [700, 51]], '#3a526d');
-    label('UR7e / INTERCEPT', 23, 34, '#c8dcf1', 20);
-    label(stage >= 5 ? 'CAPTURED' : stage >= 3 ? 'CAMERA OCCLUDED' : 'WRIST RGB-D', stage >= 3 && stage < 5 ? 487 : 548, 34, stage >= 5 ? '#aaf3d0' : '#72e1ec', 17);
-
-    line([[369, 71], [666, 71]], '#627c97', 2);
-    disc(pivot, 5, '#bbd0e4');
-    ctx.beginPath();
-    ctx.moveTo(...camera);
-    ctx.lineTo(camera[0] + 180, camera[1] - 54);
-    ctx.lineTo(camera[0] + 180, camera[1] + 86);
-    ctx.closePath();
-    ctx.fillStyle = stage >= 3 ? '#eea35d13' : '#68dcea21';
-    ctx.fill();
-    line([camera, [camera[0] + 180, camera[1] - 54]], stage >= 3 ? '#a47255' : '#589dae', 1, [5, 8]);
-    line([camera, [camera[0] + 180, camera[1] + 86]], stage >= 3 ? '#a47255' : '#589dae', 1, [5, 8]);
-
-    if (stage >= 1 && stage <= 3) {
-      const trail = [];
-      for (let i = 0; i < 20; i++) trail.push(targetAt(t - i * .022));
-      line(trail, '#74e3eaae', 2, [2, 5]);
-      ctx.strokeStyle = '#78edf0';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(predicted[0], predicted[1], 18 + 3 * Math.sin(9 * t), 0, 2 * Math.PI);
-      ctx.stroke();
-      line([[predicted[0] - 6, predicted[1]], [predicted[0] + 6, predicted[1]]], '#78edf0', 2);
-    }
-    line([pivot, [target[0], target[1] - 24]], '#a4bacd', 2);
-    line([[25, 350], [694, 350]], '#4e647e', 2);
-    ctx.fillStyle = '#3c5977';
-    ctx.fillRect(73, 329, 112, 20);
-    ctx.fillStyle = '#6987a7';
-    ctx.fillRect(96, 307, 65, 24);
-    line([base, elbow, wrist], '#0a172b', 43);
-    line([base, elbow, wrist], metal, 33);
-    [[base, 23], [elbow, 22], [wrist, 15]].forEach(([point, radius]) => {
-      disc(point, radius, '#43688b');
-      disc(point, radius - 6, '#95b8d5');
-      disc(point, radius - 11, '#253c58');
-    });
-    line([wrist, camera], '#b3c6d8', 6);
-    ctx.fillStyle = '#07131f';
-    ctx.fillRect(camera[0] - 12, camera[1] - 6, 24, 12);
-    disc(camera, 3, '#5fdce7');
-    line([wrist, [jaws[0] - 10, jaws[1]]], '#9db5cc', 14);
-    const gap = lerp(22, 7, close);
-    line([[jaws[0] - 13, jaws[1] - gap], [jaws[0] - 13, jaws[1] + gap]], '#6987a5', 7);
-    ctx.save();
-    ctx.translate(...target);
-    ctx.rotate((target[0] - pivot[0]) * -.004 * (1 - close));
-    ctx.fillStyle = '#ff785e';
-    ctx.beginPath();
-    ctx.moveTo(0, -29); ctx.lineTo(9, -15); ctx.lineTo(9, 16); ctx.lineTo(14, 26);
-    ctx.lineTo(-14, 26); ctx.lineTo(-9, 16); ctx.lineTo(-9, -15); ctx.closePath(); ctx.fill();
-    line([[-5, -10], [-5, 14]], '#ffad90', 2);
-    ctx.restore();
-    [-gap, gap].forEach(dy => line([[jaws[0] - 13, jaws[1] + dy], [jaws[0] + 12, jaws[1] + dy]], '#bfd1e1', 5));
-
-    line([[20, 377], [700, 377]], '#3a526d');
-    stages.forEach((name, i) => {
-      const x = 24 + i * 113;
-      ctx.fillStyle = i === stage ? '#68e0e8' : '#354b65';
-      ctx.fillRect(x, 391, 101, 3);
-      label(name, x, 418, i === stage ? '#a5f4ef' : '#a2b5ca', 17);
-    });
-  }
-
-  let visible = !('IntersectionObserver' in window), frame = 0, last = 0, elapsed = 2.33;
-  function tick(now) {
-    if (last) elapsed = (elapsed + Math.min(now - last, 50) / 1000) % stageStarts.at(-1);
-    last = now;
-    draw(elapsed);
-    frame = requestAnimationFrame(tick);
-  }
-  function sync() {
-    cancelAnimationFrame(frame);
-    last = 0;
-    if (visible && !paused && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
-    if (reducedMotion.matches) draw(3.7);
-  }
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    }, { threshold: .15 }).observe(canvas);
-  }
-  motionToggle.addEventListener('click', sync);
-  reducedMotion.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  draw(reducedMotion.matches ? 3.7 : elapsed);
-  sync();
-}
-animateRocketCard();
+// Follow the swing, close the gripper, then back away with the rocket.
+(function animateRocketCard() {
+ const tile = document.querySelector('.rocket-visual');
+ if (!tile) return;
+ const part = name => tile.querySelector('[data-rocket="' + name + '"]');
+ const arm = part('arm'), outline = part('outline'), elbow = part('elbow');
+ const wrist = part('wrist'), jaws = part('jaws'), target = part('target'), tether = part('line');
+ const blend = (a, b, u) => a + (b - a) * u;
+ const smooth = n => { const u = Math.min(1, Math.max(0, n)); return u*u*(3 - 2*u); };
+ function draw(t) {
+  const swing = Math.sin(Math.min(t, 4.35) * 3.2 + .7) * .41 * (1 - Math.min(t, 4.35) * .15);
+  const retreat = smooth((t - 4.55) / .95);
+  const x = 132 + 48 * Math.sin(swing) - 14 * retreat;
+  const y = 13 + 48 * Math.cos(swing) - 2 * retreat;
+  const approach = smooth((t - 2.5) / 1.78);
+  const reset = smooth((t - 6.05) / .95);
+  const released = smooth((t - 6.26) / .4);
+  const returningSwing = Math.sin(t * 3.2 + .7) * .41;
+  const rocketX = blend(x, 132 + 48 * Math.sin(returningSwing), reset);
+  const rocketY = blend(y, 13 + 48 * Math.cos(returningSwing), reset);
+  const wx = blend(rocketX - blend(39, 15, approach), rocketX - 39, reset);
+  const wy = rocketY + 1;
+  const gap = blend(7, 3.6, smooth((t - 4.18) / .28) * (1 - released));
+  const dx = wx - 34, dy = wy - 87, d = Math.hypot(dx, dy), upper = 48, lower = 55;
+  const cos = (upper*upper + d*d - lower*lower) / (2*upper*d);
+  const angle = Math.atan2(dy, dx) - Math.acos(Math.max(-1, Math.min(1, cos)));
+  const ex = 34 + upper * Math.cos(angle), ey = 87 + upper * Math.sin(angle);
+  const profile = 'M34 87L' + ex + ' ' + ey + 'L' + wx + ' ' + wy;
+  outline.setAttribute('d', profile);
+  arm.setAttribute('d', profile);
+  elbow.setAttribute('cx', ex);
+  elbow.setAttribute('cy', ey);
+  wrist.setAttribute('transform', 'translate(' + wx + ' ' + wy + ')');
+  jaws.setAttribute('d', 'M2 0H7M7 ' + -gap + 'V' + gap + 'M7 ' + -gap + 'H18M7 ' + gap + 'H18');
+  target.setAttribute('transform', 'translate(' + rocketX + ' ' + rocketY + ')');
+  tether.setAttribute('d', 'M132 13L' + rocketX + ' ' + (rocketY - 10));
+ }
+ let visible = !('IntersectionObserver' in window), frame = 0, last = 0, elapsed = 0;
+ function tick(now) {
+  if (last) elapsed += Math.min(now - last, 50);
+  last = now;
+  draw((elapsed % 7600)/1000);
+  frame = requestAnimationFrame(tick);
+ }
+ function sync() {
+  cancelAnimationFrame(frame);
+  last = 0;
+  if (visible && !paused && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(tick);
+  if (reducedMotion.matches) draw(4.5);
+ }
+ if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }, {threshold:.15}).observe(tile);
+ }
+ motionToggle.addEventListener('click',sync);
+ reducedMotion.addEventListener('change',sync);
+ document.addEventListener('visibilitychange',sync);
+ draw(3.96);
+ sync();
+})();

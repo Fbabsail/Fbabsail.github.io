@@ -80,57 +80,10 @@ footer{flex-wrap:wrap}.footer-controls{flex-wrap:wrap;justify-content:flex-end}.
 
 .footer-controls #download-pdf{display:inline-flex;align-items:center;min-height:28px;color:#595959;font-size:13px;text-decoration:none}.footer-controls #download-pdf:hover{color:#222;text-decoration:underline;text-underline-offset:4px}.footer-controls #download-pdf:focus-visible{outline:2px solid #385846;outline-offset:5px}
 
-/* Rocket Catcher */
-.rocket-feature .project-link {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(18px, 3vw, 38px);
-  margin-bottom: 24px;
-}
-.rocket-feature .rocket-visual {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 18 / 11;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #111c2e;
-}
-.rocket-visual canvas { display: block; width: 100%; height: auto; }
-.rocket-feature .project-body h3 { font-size: clamp(23px, 3.1vw, 34px); }
-.rocket-recordings .rocket-player { margin: 0 0 14px; }
-.rocket-recordings .rocket-player video {
-  display: block; width: 100%; height: min(56vw, 425px);
-  object-fit: contain; background: #111c2e;
-}
-.rocket-player strong { display: block; color: #252525; font-size: 15px; margin-bottom: 3px; }
-.rocket-playlist {
-  list-style: none; padding: 0; margin: 0;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
-}
-.rocket-playlist button {
-  display: flex; gap: 7px; align-items: baseline; width: 100%; height: 100%;
-  padding: 8px; text-align: left; font-size: 13px; line-height: 1.4;
-  border: 1px solid #d6dde4; border-radius: 5px; color: #26384a; background: #f5f8fb;
-}
-.rocket-playlist button span { font-variant-numeric: tabular-nums; opacity: .75; }
-.rocket-playlist button:hover { background: #e8f0fb; }
-.rocket-playlist button[aria-pressed="true"] {
-  border-color: #31577c; color: #fff; background: #234360;
-}
-.rocket-specs {
-  margin: 0 0 26px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px; padding: 12px 0; border-block: 1px solid #ddd;
-}
-.rocket-specs div { padding: 4px 6px; }
-.rocket-specs dt { font-size: 13px; color: #565656; }
-.rocket-specs dd { margin: 2px 0 0; font-size: clamp(18px, 4vw, 25px); font-weight: 600; }
-.rocket-diagram { margin: 0 0 24px; }
-.rocket-diagram img { display: block; width: 100%; height: auto; margin: 8px 0; }
-.rocket-diagram summary { cursor: pointer; font-weight: 600; }
-.rocket-diagram a, .rocket-credits a { text-decoration: underline; text-underline-offset: 3px; }
-.rocket-credits { color: #555; font-size: 14px; margin: 0 0 26px; }
-@media (max-width: 620px) {
-  .rocket-feature .project-link { grid-template-columns: 1fr; gap: 16px; margin-bottom: 12px; }
-  .rocket-feature .rocket-visual { max-width: 400px; }
-  .rocket-playlist { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* Rocket Catcher uses the same line weights and joint styling as FactoryOS. */
+.rocket-rig{stroke:#b7b7b7;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.rocket-pivot,.rocket-camera{fill:#d9d9d9;stroke:#777}
+.rocket-line{stroke:#8c8c8c;stroke-width:.85}
+.rocket-trail{stroke:#ccc;stroke-dasharray:2 3}
+.rocket-body{fill:#777;stroke:#555;stroke-width:.8;stroke-linejoin:round}
+.gallery-rocket-catcher img{height:auto;padding:0;object-fit:contain}

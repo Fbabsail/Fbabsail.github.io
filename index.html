@@ -1,24 +1,25 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Faris Babsail's selected work in mechanical engineering, robotics, embedded systems, and software."><title>Faris Babsail | Engineering Portfolio</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="refinement.css?v=rocket-catcher"><script src="app.js?v=rocket-catcher" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Faris Babsail's selected work in mechanical engineering, robotics, embedded systems, and software."><title>Faris Babsail | Engineering Portfolio</title><link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="refinement.css?v=rocket-catcher-tests"><script src="app.js?v=rocket-catcher-tests" defer></script></head>
 <body><a class="skip" href="#work">Skip to work</a>
 <header><a class="name" href="#top">Portfolio</a><nav aria-label="Main navigation"><a href="Faris_Babsail_UCBerkeley_MechE_Resume.pdf" data-resume type="application/pdf">Resume</a><a href="https://www.linkedin.com/in/fbabsail" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="mailto:fbabsail@gmail.com">fbabsail@gmail.com</a></nav></header>
 <main id="top"><section class="intro"><figure class="bio-photo"><img src="media/faris-backpacking.jpg" width="5472" height="3648" alt="Faris with a backpack overlooking a mountain lake surrounded by pine trees" fetchpriority="high" decoding="async"></figure>
 <div class="bio-copy"><h1>Faris Babsail</h1><p class="intro-role">Mechanical engineering &amp; mechatronics</p><p class="bio-summary">Trying to be the next Tony Stark. For now, I build robots, work on mechanical design, and write code.</p><p class="bio-personal">Other than that, you'll find me working on my <span class="bio-phrase">jiu-jitsu</span><br class="bio-desktop-break"> or backpacking <span class="bio-phrase">alpine lakes.</span></p></div></section>
 <section id="work" aria-labelledby="work-title"><div class="section-heading"><h2 id="work-title">Projects</h2><p>Mechanical design, <br>robotics, and software.</p></div>
 <div class="work-list">
-<article id="rocket-catcher" class="rocket-feature">
-  <a class="project-link" data-case="rocket-catcher" href="#case/rocket-catcher">
-    <div class="project-visual rocket-visual" role="img" aria-label="Illustrated UR7e sequence showing the wrist camera tracking a tethered rocket, the predicted intercept, and the gripper catching it before backing away">
-      <canvas id="rocket-animation" width="720" height="440" aria-hidden="true"></canvas>
-    </div>
-    <div class="project-body">
-      <h3>Rocket Catcher</h3>
-      <p>UC Berkeley EECS C106A · Fall 2026</p>
-      <p class="project-summary">A UR7e catches a swinging foam rocket in midair. A wrist-mounted depth camera tracks it in 3D, a Kalman filter predicts where it will be, and the gripper commits through the camera’s blind zone.</p>
-      <span class="open-label">Watch six demos and view project</span>
-    </div>
-  </a>
-</article>
+<article id="rocket-catcher"><a class="project-link" data-case="rocket-catcher" href="#case/rocket-catcher">
+<div class="project-visual rocket-visual" role="img" aria-label="Illustrated robot arm following and catching a tethered rocket"><svg viewBox="0 0 180 120" aria-hidden="true">
+<path class="factory-floor" d="M12 103H169"/>
+<rect class="factory-pedestal" x="21" y="88" width="26" height="14" rx="2"/><path class="factory-base" d="M19 102H49"/>
+<path class="rocket-rig" d="M164 103V13H132"/><circle class="rocket-pivot" cx="132" cy="13" r="2"/>
+<path class="rocket-trail" d="M110 56Q131 70 154 56"/>
+<path class="rocket-line" data-rocket="line" d="M132 13L129 54"/>
+<path class="factory-arm-outline" data-rocket="outline" d="M34 87L58 44L100 60"/>
+<path class="factory-arm-body" data-rocket="arm" d="M34 87L58 44L100 60"/>
+<circle class="factory-joint" cx="34" cy="87" r="5"/><circle class="factory-joint" data-rocket="elbow" cx="58" cy="44" r="5"/>
+<g data-rocket="wrist" transform="translate(100 60)"><circle class="factory-wrist" r="4"/><rect class="rocket-camera" x="2" y="-8" width="6" height="4" rx="1"/><path class="factory-gripper" data-rocket="jaws" d="M2 0H7M7 -7V7M7 -7H18M7 7H18"/></g>
+<g data-rocket="target" transform="translate(129 64)"><path class="rocket-body" d="M0 -10L3 -6V6L5 9H-5L-3 6V-6Z"/></g>
+</svg></div>
+<div class="project-body"><h3>Rocket Catcher</h3><p>Robotics &amp; controls · UC Berkeley EECS C106A</p><p class="project-summary">A UR7e tracks a swinging foam rocket in 3D, predicts its motion, and catches it through a brief loss of camera visibility.</p><span class="open-label">View project</span></div></a></article>
 
 <article id="factoryos"><a class="project-link" data-case="factoryos" href="#case/factoryos"><div class="project-visual factoryos-visual" role="img" aria-label="Robot picking a part from an infeed conveyor and placing it onto an outfeed conveyor"><svg viewBox="0 0 180 120" aria-hidden="true"><defs><clipPath id="factory-infeed-clip"><rect x="62" y="89" width="42" height="10" rx="4"/></clipPath><clipPath id="factory-outfeed-clip"><rect x="122" y="89" width="50" height="10" rx="4"/></clipPath><clipPath id="factory-work-clip"><rect x="62" y="12" width="110" height="88"/></clipPath></defs><path class="factory-floor" d="M18 105H172"/><path class="factory-feet" d="M68 99V104M97 99V104M129 99V104M165 99V104"/><rect class="factory-belt" x="62" y="89" width="42" height="10" rx="4"/><rect class="factory-belt" x="122" y="89" width="50" height="10" rx="4"/><g clip-path="url(#factory-infeed-clip)"><path class="factory-treads" data-cell="infeed" d="M54 91V97M62 91V97M70 91V97M78 91V97M86 91V97M94 91V97M102 91V97M110 91V97"/></g><g clip-path="url(#factory-outfeed-clip)"><path class="factory-treads" data-cell="outfeed" d="M114 91V97M122 91V97M130 91V97M138 91V97M146 91V97M154 91V97M162 91V97M170 91V97M178 91V97"/></g><path class="factory-pedestal" d="M26 101V83Q26 78 31 78H41Q46 78 46 83V101Z"/><path class="factory-base" d="M22 102H50"/><path class="factory-arm-outline" data-cell="arm-outline" d="M36 78L43 31L101 45"/><path class="factory-arm-body" data-cell="arm-body" d="M36 78L43 31L101 45"/><circle class="factory-joint" cx="36" cy="78" r="4.8"/><circle class="factory-hub" cx="36" cy="78" r="1.6"/><circle class="factory-joint" data-cell="elbow" cx="43" cy="31" r="4"/><circle class="factory-hub" data-cell="elbow-hub" cx="43" cy="31" r="1.2"/><g data-cell="tool" transform="translate(101 45)"><circle class="factory-wrist" r="2.8"/><path class="factory-gripper" data-cell="gripper" d="M0 3V10M-6 10H6M-6 10V21M6 10V21"/></g><g clip-path="url(#factory-work-clip)"><rect class="factory-workpiece" data-cell="part" x="50.5" y="80.5" width="7" height="7" rx="1.3"/></g></svg></div><div class="project-body"><h3>FactoryOS</h3><p>Robotics simulation · Independent project</p><p class="project-summary">A simulated manufacturing cell with conveyor tracking, robot assembly, camera-based perception, and tools for layout and reliability experiments.</p><span class="open-label">View project</span></div></a></article>
 
