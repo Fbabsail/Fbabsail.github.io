@@ -1,9 +1,9 @@
 # Portfolio PDF
 
-The footer’s **Download as PDF** link downloads `Faris_Babsail_Portfolio.pdf`, a deliberately composed eight-page portfolio. It works without JavaScript. The Resume link remains a separate document.
+The footer’s **Download as PDF** link downloads `Faris_Babsail_Portfolio.pdf`, a ten-page portfolio that works without JavaScript. The Resume link opens a separate document.
 
-This edition includes FactoryOS, combat robotics, sound tracking, MusicPod, MarketplaceOS, Cognate, Tidebound, experience, and additional engineering work. Text is selectable, fonts are embedded, and project/contact links are clickable.
+The PDF leads with Rocket Catcher, Cognate, and FactoryOS, followed by the other selected projects and experience. Text is selectable, fonts are embedded, and project and contact links are clickable.
 
-The PDF is an editorial snapshot, not an automatic export. Website copy changes do not change the download. Revise `tools/build_portfolio.py`, run it with Python (ReportLab and Pillow required; Georgia fonts currently use macOS paths), then render and visually inspect every page before committing the new PDF. Noto Sans is supplied in `vendor/`.
+To rebuild the PDF, run `python tools/build_portfolio.py` with ReportLab and Pillow installed. The script uses Georgia from the standard Windows or macOS font path. Set `GEORGIA_FONT` to the font file on other systems. Noto Sans is supplied in `vendor/`. Render and inspect each page before committing the revised PDF.
 
 The old `portfolio-pdf.js`, `portfolio-pdf-layout.js`, and dynamic-export tests are retained as legacy source but are no longer loaded or used by the site.
