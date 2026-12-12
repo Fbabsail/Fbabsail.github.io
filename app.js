@@ -121,7 +121,7 @@ function recordingsMarkup(id) {
 function factoryRecordingsMarkup(id){if(id!=='factoryos')return '';return `<section class="project-recordings" aria-labelledby="recordings-title"><h3 id="recordings-title">See it in action</h3><figure><video controls playsinline preload="none" poster="media/factoryos-pickup-poster.jpg" aria-label="Screen recording of camera-guided robot pickup in FactoryOS"><source src="media/factoryos-pickup.mp4" type="video/mp4">Your browser does not support embedded video. <a href="media/factoryos-pickup.mp4">Watch the pickup recording</a>.</video><figcaption>Camera-guided pickup: tracking a moving part, gripping, and checking the lift.</figcaption></figure><figure><video controls playsinline preload="none" poster="media/factoryos-layout-run.jpg" aria-label="Screen recording of adding an obstacle, applying the layout, and running the simulation in FactoryOS"><source src="media/factoryos-layout.mp4" type="video/mp4">Your browser does not support embedded video. <a href="media/factoryos-layout.mp4">Watch the layout recording</a>.</video><figcaption>Adding an obstacle, applying the layout, and running the line with the obstacle in the 3D scene.</figcaption></figure></section>`;}
 const dialog=document.querySelector('#case-dialog'),content=document.querySelector('#case-content');
 let opener=null;
-const order=['rocket-catcher','factoryos','combat','sound','cognate','marketplaceos','music','tidebound','exoskeleton','imaging'];
+const order=['rocket-catcher','cognate','factoryos','combat','sound','marketplaceos','music','tidebound','exoskeleton','imaging'];
 function openCase(id){
  const p=cases[id];if(!p)return;
  content.querySelectorAll("video").forEach(video=>video.pause());
