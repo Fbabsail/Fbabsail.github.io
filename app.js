@@ -89,7 +89,8 @@ cases['rocket-catcher'] = {
 const rocketClips = [
  ['pendulum', 'Test 1: Pendulum', 'The arm follows a regular side-to-side swing.'],
  ['jitter', 'Test 2: Jittery Movement', 'The target changes direction irregularly as the arm tracks it.'],
- ['kalman', 'Test 3: Kalman-Filtered Interception', 'The arm follows the settling rocket and closes in for the catch.']
+ ['kalman', 'Test 3: Kalman-Filtered Interception', 'The arm follows the settling rocket and closes in for the catch.'],
+ ['spacex', 'Final: SpaceX-style Test', 'The arm follows the tethered rocket as it descends and closes the gripper around it.']
 ];
 
 function rocketRecordingsMarkup() {
