@@ -6,11 +6,14 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.colors import HexColor
 from PIL import Image
 from pathlib import Path
+from os import environ
 ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'Faris_Babsail_Portfolio.pdf'
 for name,file in [('Sans','NotoSans-Regular.ttf'),('Bold','NotoSans-Bold.ttf')]:pdfmetrics.registerFont(TTFont(name,str(ROOT/'vendor'/file)))
-pdfmetrics.registerFont(TTFont('Serif','/System/Library/Fonts/Supplemental/Georgia.ttf'))
+georgia = Path(environ.get('GEORGIA_FONT') or (Path(environ['WINDIR']) / 'Fonts' / 'georgia.ttf' if 'WINDIR' in environ else '/System/Library/Fonts/Supplemental/Georgia.ttf'))
+pdfmetrics.registerFont(TTFont('Serif',str(georgia)))
 W,H=612,792; M=44; CW=524; ink='#202823'; muted='#566259'; accent='#385846'; paper='#FAFAF6'
-c=canvas.Canvas(str(OUT),pagesize=(W,H));c.setTitle('Faris Babsail | Engineering Portfolio');c.setAuthor('Faris Babsail');c.setSubject('Selected engineering projects, November 2026')
+c=canvas.Canvas(str(OUT),pagesize=(W,H));c.setTitle('Faris Babsail | Engineering Portfolio');c.setAuthor('Faris Babsail');c.setSubject('Selected engineering projects, December 2026')
+PAGE_COUNT=10
 page=0
 
 def text(s,x,y,size=10,font='Sans',color=ink):
@@ -31,7 +34,7 @@ def start(title=None,sub=None,id=None):
   text(title,M,67,31,'Serif');text(sub,M,111,9,color=muted)
  if id:c.bookmarkPage(id);c.addOutlineEntry(title,id)
  line(745);text('fbabsail.github.io',M,757,8.3,color=muted);c.linkURL('https://fbabsail.github.io',(M,19,150,36),relative=0)
- text(f'{page:02d} / 08',529,757,8.3,color=muted)
+ text(f'{page:02d} / {PAGE_COUNT:02d}',529,757,8.3,color=muted)
 def end():c.showPage()
 def link(id,y=710,label='Project details and recordings online'):
  text(label,M,y,9,'Bold',accent);c.linkURL('https://fbabsail.github.io/#case/'+id,(M,H-y-15,350,H-y+2),relative=0)
@@ -46,11 +49,26 @@ text('Competition hardware and a folding stand prototype.',M,509,8.3,color=muted
 line(544)
 para('University of California, Berkeley<br/>B.S. Mechanical Engineering · Expected May 2027',M,563,290,10)
 text('Selected work',390,563,11,'Bold')
-for i,(label,num) in enumerate([('FactoryOS','02'),('Combat robotics','03'),('Sound tracking','04'),('MusicPod','05'),('MarketplaceOS','06'),('Software & product','07')]):
- text(label,390,589+i*18,9);text(num,550,589+i*18,9,color=muted)
+for i,(label,num) in enumerate([('Rocket Catcher','02'),('Cognate','03'),('FactoryOS','04'),('Combat robotics','05'),('Sound tracking','06'),('MusicPod','07'),('MarketplaceOS','08'),('Tidebound','09'),('Experience','10')]):
+ text(label,390,585+i*15,9);text(num,550,585+i*15,9,color=muted)
 para('CAD and fabrication, embedded control,<br/>simulation, and software.',M,626,300,11,color=muted)
 text('fbabsail@gmail.com',M,703,10,'Bold',accent);c.linkURL('mailto:fbabsail@gmail.com',(M,73,240,91))
 end()
+start('Rocket Catcher','UC Berkeley EECS C106A · Fall 2026 · Robotics and controls','rocket-catcher')
+para('Catching a swinging rocket through a camera dropout',M,143,CW,18,'Serif')
+photo('rocket-spacex.jpg',M,182,CW,292)
+text('UR7e and wrist-mounted RealSense during the SpaceX-style hardware test.',M,483,8.2,color=muted)
+cols([('Seeing the intercept','A wrist-mounted RealSense tracks the foam rocket in 3D. A Kalman filter models its motion as a pendulum with a moving pivot and predicts position and uncertainty after the depth camera loses sight.'),('Closing at the right moment','Target-velocity feedforward lets the arm move with the rocket. The controller checks predicted overlap for the gripper’s 300 ms close, then backs away and watches for the target to verify the catch.')],519)
+para('ROS 2 / RGB-D perception / Kalman estimation / Cartesian control',M,668,CW,9,color=muted)
+link('rocket-catcher',710,label='Watch four hardware tests and view the system diagrams');end()
+
+start('Cognate','UC Berkeley student startup · English-language learning','cognate')
+para('English learning shaped around the learner',M,143,CW,19,'Serif')
+photo('cognate-home.png',M,188,248,310);photo('cognate-lesson.png',318,188,250,310)
+text('The learning dashboard and a guided bilingual lesson.',M,512,8.2,color=muted)
+cols([('Product and engineering','I programmed most of the app, bringing an Arabic-language and Saudi perspective to the product. Lessons adapt to the learner’s native language, goals, and level, with guided practice for everyday conversations.'),('Founding team','As CFO / Financial Analyst, I worked on projections, the business model, and go-to-market strategy. We won our division at Berkeley’s SCET BMOE Bootcamp and represented Berkeley as startup competition finalists in Seoul.')],542)
+link('cognate',710,label='View Cognate and the learning experience');end()
+
 start('FactoryOS','Independent project · Robotics and manufacturing simulation','factoryos')
 para('Making the whole assembly cell work together.',M,143,CW,19,'Serif')
 photo('factoryos-overview.jpg',M,192,CW,294)
@@ -85,19 +103,13 @@ text('Baseline and driver-incentive policies at the same recorded cutoff.',M,525
 cols([('What I built','A discrete-event simulator for orders, kitchen queues, dispatch, and road travel. The map and timeline connect driver movement to individual order histories, cancellations, revenue, and costs.'),('A controlled comparison','Paired replays begin from the same market state and share demand opportunities and weather. Results report changes in deliveries and contribution with uncertainty intervals.')],560)
 para('Python / FastAPI / React / TypeScript / MapLibre<br/>Synthetic demand and simplified roads; results describe simulated evenings.',M,675,CW,9,color=muted)
 link('marketplaceos',719);end()
-start('Software & product','Language learning and procedural worlds','software')
-text('Cognate',M,150,23,'Serif')
-para('English learning shaped around the learner.',M,188,315,12,'Bold')
-para('As CFO / Financial Analyst on the founding team, I worked on projections, the business model, and go-to-market strategy. I also programmed most of the app, bringing an Arabic-language and Saudi perspective to its initial audience.',M,219,315,10.3)
-para('The team won its division at Berkeley\'s SCET BMOE Bootcamp and represented Berkeley as finalists in the Global Student Startup Competition in Seoul.',M,328,315,10.3)
-photo('cognate-home.png',395,150,76,238);photo('cognate-lesson.png',487,150,76,238)
-c.linkURL('https://fbabsail.github.io/#case/cognate',(M,H-180,180,H-145))
-line(421)
-text('Tidebound',M,445,23,'Serif');text('UC Berkeley · Spring 2026 · Built with Alec Wild',M,484,9,color=muted)
-photo('tidebound-path.png',M,518,258,162)
-para('A Java game engine with seeded world generation, minimum-spanning-tree room connections, and breadth-first search for shortest routes.',325,518,243,10.3)
-para('Deque-backed state snapshots support undo and redo. Save/load restores the world seed, current state, and history stacks.',325,609,243,10.3)
+start('Tidebound','UC Berkeley · Spring 2026 · Built with Alec Wild','tidebound')
+para('A procedural world with reversible game state',M,143,CW,19,'Serif')
+photo('tidebound-path.png',M,190,CW,328)
+text('A generated underwater world with a highlighted shortest route.',M,529,8.2,color=muted)
+cols([('World generation','A Java game engine uses seeded world generation and minimum-spanning-tree room connections. Breadth-first search finds shortest routes through the connected world.'),('State and persistence','Deque-backed state snapshots support undo and redo. Save/load restores the world seed, current state, and history stacks.')],571)
 link('tidebound',710,label='Explore the game and implementation');end()
+
 start('Beyond the projects','Experience, research, and technical practice','experience')
 text('Experience',M,153,21,'Serif')
 for y,title,meta,body in [(197,'Oliver Wyman','Consultant Intern · Riyadh · Jun-Sep 2026','Collections analytics, cohort pilots, Excel dashboards, and implementation coordination. Helped standardize legal-case reporting with defined data sources and owners.'),(303,'Saudi Industrial Development Fund','Project Analyst Intern · Riyadh · Jun-Aug 2025','Technical and financial analysis of manufacturing automation. Modeled automation ROI and supported industrial project appraisals.'),(409,'KAUST','Research Assistant · Jul 2022-Jan 2023','Ultra-lean hydrogen combustion research using CHEMKIN and PCC technology, including laminar flame speed and ignition-delay analysis.')]:
@@ -112,3 +124,4 @@ text('fbabsail@gmail.com',M,710,10,'Bold',accent);text('linkedin.com/in/fbabsail
 c.linkURL('mailto:fbabsail@gmail.com',(M,63,230,84));c.linkURL('https://www.linkedin.com/in/fbabsail',(355,63,568,84))
 end();c.save()
 print(OUT)
+
