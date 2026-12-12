@@ -35,53 +35,25 @@ cases.marketplaceos = {
 };
 cases['rocket-catcher'] = {
   "title": "Rocket Catcher",
-  "subtitle": "UC Berkeley · EECS C106A · Fall 2026 · Team 28",
-  "lead": "We built a UR7e that catches a swinging foam rocket in midair. The arm tracks the rocket from a distance, predicts its motion, and times the grasp through a brief loss of depth data. The rocket is suspended from a fishing line and moved by hand, which lets us vary the motion between a regular swing, abrupt jitter, and a settling target.",
+  "subtitle": "UC Berkeley / EECS C106A / Fall 2026",
+  "lead": "We built a UR7e that catches a swinging foam rocket in midair. The hard part was timing the grasp after the wrist camera lost usable depth.",
   "sections": [
     [
-      "The rig and ROS 2 pipeline",
+      "Seeing and predicting the target",
       [
-        "A UR7e, a parallel gripper, and a wrist-mounted Intel RealSense formed the main setup. The foam rocket was 16.5 cm long and hung nose-up from 0.84 m of fishing line. The lab supplied the driver, gripper service, robot model, and camera mount transform. We built the rocket detection, estimation, capture planning, and state logic around those interfaces.",
-        "The perception node gets a colored point cloud, filters it by HSV and workspace, then clusters the remaining points. It fits the elongated cluster with PCA to estimate the axis and uses a high percentile along that axis for the rocket tip. Tracking the tip makes the measurement less sensitive to the bottom of the rocket disappearing behind a finger.",
-        "The wrist moves with the camera, so each cloud is transformed into the robot base frame using TF at the sensor timestamp. The controller turns <code>/rocket_top</code> and the filtered rocket axis into a grasp point at a configurable position along the body. The estimated axis helps place the grasp point and reject excessive tilt."
+        "The wrist-mounted RealSense segments the rocket from its RGB-D point cloud. A PCA fit estimates its axis, and timestamped ROS 2 transforms put the measurement in the robot’s base frame as the wrist moves. A Kalman filter models the rocket as a pendulum with a moving pivot and predicts its position and uncertainty through short depth dropouts."
       ]
     ],
     [
-      "Predicting through latency and occlusion",
+      "Intercepting without chasing",
       [
-        "The final tracker uses a Kalman filter. For each horizontal axis, it models the rocket as a small-angle pendulum about a moving pivot. Its natural frequency comes from the measured line length, with <code>ω = √(g/L)</code>. A separate velocity model handles vertical motion. The moving pivot lets the model account for a person shifting the rod.",
-        "Wrist measurement noise was set to 1.5 cm based on stationary scatter. The estimator carries position, velocity, and covariance, rejects large innovations, and replays buffered updates when measurements come in out of timestamp order. Tracking requires five accepted updates and about 0.3 s since initialization. The servo reference leads the estimate by 0.15 s to compensate for observed lag.",
-        "The code also supports a calibrated tripod camera. It learns and checks the offset against the wrist camera, then can fuse horizontal measurements during approach and closure. The wrist camera remains the primary sensor for tracking, and the system can operate with the tripod feed disabled."
+        "Early PID tuning made the arm lag or shake. Target-velocity feedforward let it move with the rocket while proportional feedback corrected the remaining error. Damped least-squares inverse kinematics mapped the Cartesian command to joint velocities near singularities."
       ]
     ],
     [
-      "Starting the approach and deciding when to close",
+      "Timing and verifying the grasp",
       [
-        "In <strong>TRACK</strong>, the arm follows from a 20 cm standoff with deadbands for small position and velocity changes. Before going in, it checks that the wrist observation is recent, the robot is close to the reference, reported speed scaling is high enough, and the predicted motion fits within the remaining speed and acceleration budget.",
-        "The move-in uses a smooth polynomial standoff profile, followed by a short push through the predicted target. The final logic plans up to 8 cm past jaw center. That extra travel matters because the camera can lose usable depth as the wrist gets close, and an early jaw close can sweep past the rocket.",
-        "At the close command, the gripper still has roughly 0.30 s before its pads touch. The code checks where the rocket and jaws should be at contact, projects the predicted uncertainty onto the gripper axes, and accounts for jaw clearance, overlap, calibration error, and timing spread. Closure requires sufficient predicted overlap probability and the jaws far enough past the rocket. The configured 0.30 probability is a decision threshold under the model."
-      ]
-    ],
-    [
-      "Cartesian servo and joint-space control",
-      [
-        "The early PID controller lagged the target. The tuning log records roughly 0.25 s of lag and 7.1 cm of error for one iteration. Increasing gain and differentiating stepped camera references caused more shaking. The final controller instead commands <code>v = v̂<sub>target</sub> + K<sub>p</sub>(p<sub>ref</sub> − p<sub>tcp</sub>)</code>, with <code>K<sub>p</sub> = 3.3 s⁻¹</code> and the integral and derivative terms off by default.",
-        "Orientation error comes from the rotation logarithm. The controller converts the TCP command into a spatial twist and solves for six joint velocities with a damped least-squares Jacobian near singularities. It limits Cartesian velocity and acceleration, smooths the hovering command, and caps and ramps the joint output. The lab tuning settled on 0.4 m/s and 1.2 m/s² as the Cartesian ceilings.",
-        "The runtime checks stale robot state, workspace bounds, controller speed scaling, joint-limit proximity, and the smallest singular value of the Jacobian. The main loop publishes state and reference diagnostics and supports a dry run with zero commanded velocity."
-      ]
-    ],
-    [
-      "Verifying the catch and recording a miss",
-      [
-        "After the close command the arm follows through contact for 0.25 s, then backs away 15 cm with the jaws closed. The retreat makes a missed rocket easier to see again. A target still hanging away from the jaws is evidence of a miss. If the target comes back with the jaws it can remain below the wrist camera’s minimum usable depth, so the result is a vision-based inference.",
-        "The state machine can reopen and retry after a detected miss. It keeps watching for a rocket that reappears away from the jaws after braking or entering HOLD. Gripper actuation failures can stop in INSPECT for operator review. Once holding, an operator can request the slow downward docking move and release."
-      ]
-    ],
-    [
-      "What the lab tests established",
-      [
-        "We demonstrated physical catches and recorded how the arm responds to a pendulum swing, irregular hand motion, and a settling rocket. We also wrote tests for perception, estimation, close timing, the closed-loop controller, and state transitions. The clips show individual hardware trials.",
-        "The main limits were the point-cloud cadence and depth dropout near the jaws, tracking a mostly color-defined target, and the arm and gripper dynamics. A faster camera, more reliable pose features, and direct grasp feedback would make it easier to handle faster and less predictable trajectories."
+        "The jaws take about 300 ms to close. The controller checks whether the predicted rocket and gripper will overlap at contact, accounting for uncertainty even after the depth camera loses sight. After closing, the arm backs away with the jaws shut. If the rocket reappears away from the gripper, the system treats it as a miss and can retry."
       ]
     ]
   ]
@@ -107,15 +79,13 @@ function rocketRecordingsMarkup() {
 
 function rocketSourcesMarkup(id) {
  if (id !== 'rocket-catcher') return '';
- return '<section class="case-section"><h3>System diagrams</h3>' + galleryMarkup(id) + '</section>' +
-  '<section class="case-section"><h3>Team</h3><ul><li>Brandon Quandt, Kaung Phyo Wai, Majed Alfaraj, Juri Ibrahim Aljohani, and Faris Mohammad Babsail</li>' +
-  '<li><a class="video-link" href="https://docs.google.com/presentation/d/1MbzIwNf4Wg3IFR6ja8e3xNSxeP1Z1xgq4i_6SCki9CQ/edit">Final presentation</a></li></ul></section>';
+ return '<section class="case-section"><h3>System diagrams</h3>' + galleryMarkup(id) + '</section>';
 }
 
 const galleries={
  'rocket-catcher': [
   {src:'media/rocket-pipeline.png',title:'Pipeline',alt:'Wrist depth camera through HSV detection, Kalman tracking, Cartesian control, and the UR7e driver',caption:'Wrist camera measurements and robot feedback share the ROS 2 transform tree.'},
-  {src:'media/rocket-states.png',title:'State machine',alt:'Search, track, approach, close, verify, brake, and hold, with retry and stop paths',caption:'Capture, verification, and recovery paths from the final presentation.'}
+  {src:'media/rocket-states.png',title:'State machine',alt:'Search, track, approach, close, verify, brake, and hold, with retry and stop paths',caption:'Capture, verification, and recovery paths.'}
  ],
  marketplaceos: [
   {src:'media/marketplaceos-compare.jpg',title:'Policy comparison',alt:'Side-by-side maps showing the baseline and driver incentive at the same recorded cutoff',caption:'No action and a driver incentive, shown at the same point in the evening.'},
@@ -156,7 +126,7 @@ function openCase(id){
  const p=cases[id];if(!p)return;
  content.querySelectorAll("video").forEach(video=>video.pause());
  const pos=order.indexOf(id);
- content.innerHTML=`<p class="project-meta">${p.subtitle}</p><h2 id="case-title">${p.title}</h2><p class="case-intro">${p.lead}</p>${id==='rocket-catcher'?'':galleryMarkup(id)}${recordingsMarkup(id)}${p.sections.map(([heading,items])=>`<section class="case-section"><h3>${heading}</h3><ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul></section>`).join('')}${rocketSourcesMarkup(id)}<nav class="case-nav" aria-label="Case study navigation"><a href="#case/${order[(pos+order.length-1)%order.length]}">Previous project</a><a href="#case/${order[(pos+1)%order.length]}">Next project</a></nav>`;
+ content.innerHTML=`<p class="project-meta">${p.subtitle}</p><h2 id="case-title">${p.title}</h2><p class="case-intro">${p.lead}</p>${id==='rocket-catcher'?'':galleryMarkup(id)}${recordingsMarkup(id)}${p.sections.map(([heading,items])=>`<section class="case-section"><h3>${heading}</h3>${id==='rocket-catcher'?`<p>${items[0]}</p>`:`<ul>${items.map(item=>`<li>${item}</li>`).join('')}</ul>`}</section>`).join('')}${rocketSourcesMarkup(id)}<nav class="case-nav" aria-label="Case study navigation"><a href="#case/${order[(pos+order.length-1)%order.length]}">Previous project</a><a href="#case/${order[(pos+1)%order.length]}">Next project</a></nav>`;
  if(!dialog.open){opener=document.activeElement;dialog.showModal();document.body.classList.add('dialog-open')}
  dialog.scrollTop=0;
 }
